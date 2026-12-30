@@ -1,0 +1,43 @@
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: app
+      POSTGRES_PASSWORD: app # local development only
+      POSTGRES_DB: tickets
+    volumes:
+      - db-data:/var/lib/postgresql/data
+      - ./db/init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U app -d tickets"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+
+  api:
+    build: ./api
+    environment:
+      DATABASE_URL: postgres://app:app@db:5432/tickets
+      PORT: "3000"
+    ports:
+      - "3001:3000" # host 3001 -> container 3000, for calling the API directly
+    volumes:
+      - ./api/src:/app/src
+    depends_on:
+      db:
+        condition: service_healthy
+
+  web:
+    build: ./web
+    environment:
+      API_URL: http://api:3000
+      VITE_POLLING: "1" # file events don't cross Windows bind mounts
+    ports:
+      - "5173:5173"
+    volumes:
+      - ./web/src:/app/src
+    depends_on:
+      - api
+
+volumes:
+  db-data:

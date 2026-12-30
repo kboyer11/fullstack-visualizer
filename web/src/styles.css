@@ -1,0 +1,89 @@
+:root {
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  color: #1d1d22;
+  background: #f6f5f2;
+  line-height: 1.5;
+}
+
+body {
+  margin: 0;
+}
+
+.shop {
+  max-width: 34rem;
+  margin: 0 auto;
+  padding: 3rem 1.5rem;
+}
+
+.eyebrow {
+  margin: 0;
+  font-size: 0.8rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #6b6b75;
+}
+
+h1 {
+  margin: 0.25rem 0 2rem;
+  font-size: 1.9rem;
+}
+
+.stage {
+  margin-bottom: 1.75rem;
+  padding: 0.4rem;
+  border-radius: 0 0 50% 50% / 0 0 100% 100%;
+  background: #e4e2dc;
+  text-align: center;
+  font-size: 0.75rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #6b6b75;
+}
+
+.seat-map {
+  display: grid;
+  gap: 0.5rem;
+  justify-items: center;
+}
+
+.seat-row {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.row-label {
+  width: 1.5rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #6b6b75;
+}
+
+.seat {
+  width: 2.4rem;
+  height: 2.4rem;
+  border: 1.5px solid #3c6e71;
+  border-radius: 0.5rem 0.5rem 0.25rem 0.25rem;
+  background: #fff;
+  color: #3c6e71;
+  font: inherit;
+  font-size: 0.8rem;
+}
+
+.seat.taken {
+  border-style: dashed;
+  border-color: #a5a5ad;
+  background: #e4e2dc;
+  color: #a5a5ad;
+  text-decoration: line-through;
+}
+
+.note {
+  font-size: 0.9rem;
+  color: #6b6b75;
+  text-align: center;
+}
+
+.note.error {
+  color: #a4161a;
+}
