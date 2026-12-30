@@ -28,7 +28,8 @@ export function useReplay() {
   }, [playing, run]);
 
   const play = useCallback(
-    (next: Step[]) => setState((s) => ({ steps: next, index: 0, playing: true, run: s.run + 1 })),
+    (next: Step[]) =>
+      setState((s) => ({ steps: next, index: 0, playing: next.length > 0, run: s.run + 1 })),
     [],
   );
   const goTo = useCallback(

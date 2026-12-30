@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from "react";
-import { buyTicket, fetchSeats, type Purchase, type Seat } from "./api";
+import { buyTicket, fetchSeats, resetTickets, type Purchase, type Seat } from "./api";
 
 type LoadState =
   | { status: "loading" }
@@ -11,11 +11,16 @@ function rowOf(seat: Seat) {
   return seat.label.replace(/\d+$/, "");
 }
 
-export default function Shop({ onPurchase }: { onPurchase: (purchase: Purchase) => void }) {
+type ShopProps = {
+  onPurchase: (purchase: Purchase) => void;
+  onReset: () => void;
+};
+
+export default function Shop({ onPurchase, onReset }: ShopProps) {
   const [state, setState] = useState<LoadState>({ status: "loading" });
   const [selectedId, setSelectedId] = useState<number | null>(null);
   const [buyerName, setBuyerName] = useState("");
-  const [buying, setBuying] = useState(false);
+  const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<{ ok: boolean; message: string } | null>(null);
 
   useEffect(() => {
@@ -41,8 +46,8 @@ export default function Shop({ onPurchase }: { onPurchase: (purchase: Purchase) 
 
   async function handleBuy(event: FormEvent) {
     event.preventDefault();
-    if (!selected || buying) return;
-    setBuying(true);
+    if (!selected || busy) return;
+    setBusy(true);
     setResult(null);
     try {
       const purchase = await buyTicket(selected.id, buyerName);
@@ -56,12 +61,30 @@ export default function Shop({ onPurchase }: { onPurchase: (purchase: Purchase) 
       setResult({ ok: false, message: `Could not buy the ticket: ${(err as Error).message}` });
     }
     // Reload after a failure too: the seat may have just been sold to someone else.
+    await reloadSeats();
+    setBusy(false);
+  }
+
+  async function handleReset() {
+    setBusy(true);
+    setSelectedId(null);
+    try {
+      await resetTickets();
+      setResult({ ok: true, message: "All seats are free again." });
+      onReset();
+    } catch (err) {
+      setResult({ ok: false, message: `Could not reset the seats: ${(err as Error).message}` });
+    }
+    await reloadSeats();
+    setBusy(false);
+  }
+
+  async function reloadSeats() {
     try {
       setState({ status: "ready", seats: await fetchSeats() });
     } catch (err) {
       setState({ status: "error", message: (err as Error).message });
     }
-    setBuying(false);
   }
 
   return (
@@ -84,7 +107,7 @@ export default function Shop({ onPurchase }: { onPurchase: (purchase: Purchase) 
           <SeatMap
             seats={state.seats}
             selectedId={selected?.id}
-            disabled={buying}
+            disabled={busy}
             onSelect={selectSeat}
           />
           <form className="buy" onSubmit={handleBuy}>
@@ -98,8 +121,8 @@ export default function Shop({ onPurchase }: { onPurchase: (purchase: Purchase) 
                 placeholder="A made-up name is fine"
                 autoComplete="off"
               />
-              <button type="submit" disabled={!selected || !buyerName.trim() || buying}>
-                {buying ? "Buying…" : selected ? `Buy seat ${selected.label}` : "Select a seat"}
+              <button type="submit" disabled={!selected || !buyerName.trim() || busy}>
+                {selected ? `Buy seat ${selected.label}` : "Select a seat"}
               </button>
             </div>
           </form>
@@ -108,6 +131,11 @@ export default function Shop({ onPurchase }: { onPurchase: (purchase: Purchase) 
       <p className={result?.ok === false ? "note error" : "note success"} role="status">
         {result?.message}
       </p>
+      {state.status === "ready" && (
+        <button type="button" className="reset" onClick={handleReset} disabled={busy}>
+          Reset all seats
+        </button>
+      )}
     </main>
   );
 }

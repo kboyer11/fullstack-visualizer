@@ -399,3 +399,16 @@ h2 {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+.reset {
+  display: block;
+  margin: 0 auto;
+  padding: 0.4rem 0.75rem;
+  border: 1.5px solid #a5a5ad;
+  border-radius: 0.4rem;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 0.85rem;
+  cursor: pointer;
+}

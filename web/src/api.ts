@@ -8,6 +8,11 @@ export async function fetchSeats(): Promise<Seat[]> {
   return res.json();
 }
 
+export async function resetTickets(): Promise<void> {
+  const res = await fetch("/api/reset", { method: "POST" });
+  if (!res.ok) throw new Error(`API returned ${res.status}`);
+}
+
 export type Purchase = {
   error: string | null;
   sent: Step;
