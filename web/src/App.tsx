@@ -3,9 +3,20 @@ import type { Purchase, Seat } from "./api";
 import Inspector from "./Inspector";
 import Shop from "./Shop";
 import { loadSteps } from "./trace";
+import Tour from "./tour/Tour";
+import { useHash } from "./useHash";
 import { useReplay } from "./useReplay";
 
 export default function App() {
+  const hash = useHash();
+  return hash === "#tour" ? <Tour onExit={leaveTour} /> : <ShopPage />;
+}
+
+function leaveTour() {
+  window.location.hash = "";
+}
+
+function ShopPage() {
   const replay = useReplay();
   const [error, setError] = useState<string | null>(null);
 

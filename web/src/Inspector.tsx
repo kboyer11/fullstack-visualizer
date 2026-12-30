@@ -37,7 +37,10 @@ export default function Inspector({ replay, seats, error }: InspectorProps) {
 
   return (
     <section ref={section} className="inspector" aria-labelledby="inspector-title">
-      <h2 id="inspector-title">How the parts work together</h2>
+      <div className="inspector-head">
+        <h2 id="inspector-title">How the parts work together</h2>
+        <a href="#tour">Architecture tour</a>
+      </div>
       <Diagram replay={replay} seats={seats} />
 
       <div className={step?.status === "error" ? "caption error" : "caption"} aria-live="polite">
