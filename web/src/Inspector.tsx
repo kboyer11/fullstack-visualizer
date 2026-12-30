@@ -1,11 +1,12 @@
+import type { Seat } from "./api";
 import { captionFor } from "./captions";
 import Diagram from "./Diagram";
 import StepDetails from "./StepDetails";
 import type { Replay } from "./useReplay";
 
-type InspectorProps = { replay: Replay; error: string | null };
+type InspectorProps = { replay: Replay; seats: Seat[]; error: string | null };
 
-export default function Inspector({ replay, error }: InspectorProps) {
+export default function Inspector({ replay, seats, error }: InspectorProps) {
   const { steps, index, step } = replay;
   const caption = step && captionFor(step);
   const atEnd = index >= steps.length - 1;
@@ -15,7 +16,7 @@ export default function Inspector({ replay, error }: InspectorProps) {
     <section className="inspector" aria-labelledby="inspector-title">
       <p className="eyebrow">Behind the click</p>
       <h2 id="inspector-title">How the parts work together</h2>
-      <Diagram replay={replay} />
+      <Diagram replay={replay} seats={seats} />
 
       <div className={step?.status === "error" ? "caption error" : "caption"} aria-live="polite">
         {caption ? (

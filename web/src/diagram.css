@@ -1,0 +1,171 @@
+.diagram {
+  height: 21rem;
+}
+
+.actor {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  padding: 0.7rem;
+  border: 1.5px solid #a5a5ad;
+  border-radius: 0.75rem;
+  background: #fff;
+  transition: border-color 200ms, box-shadow 200ms;
+}
+
+.actor-title {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.actor-title span {
+  font-size: 0.8rem;
+  color: #6b6b75;
+}
+
+.actor-view {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.6rem;
+  min-height: 0;
+}
+
+.actor .react-flow__handle {
+  visibility: hidden;
+}
+
+.link {
+  stroke: #a5a5ad;
+  stroke-width: 2;
+}
+
+@media (max-width: 640px) {
+  .diagram {
+    height: 46rem;
+  }
+}
+
+.actor.active {
+  border-color: #3c6e71;
+  box-shadow: 0 0 0 4px #cfe0e0;
+}
+
+.diagram.paused .actor *,
+.diagram.paused .packet {
+  animation-play-state: paused;
+}
+
+.packet {
+  animation: travel 1200ms ease-in-out both;
+}
+
+/* The first packet waits for the click and the request to be built. */
+.packet.request {
+  animation-delay: 1100ms;
+}
+
+@keyframes travel {
+  from {
+    opacity: 0;
+    transform: translate(calc(var(--sx) * 1px), calc(var(--sy) * 1px));
+  }
+  15% {
+    opacity: 1;
+  }
+  to {
+    transform: translate(calc(var(--tx) * 1px), calc(var(--ty) * 1px));
+  }
+}
+
+.packet rect {
+  stroke-width: 2;
+}
+
+.packet text {
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.packet.request rect {
+  fill: #3c6e71;
+  stroke: #3c6e71;
+}
+
+.packet.request text {
+  fill: #fff;
+}
+
+.packet.query rect {
+  fill: #fff3d6;
+  stroke: #8a5a00;
+}
+
+.packet.query text {
+  fill: #6b4500;
+}
+
+.packet.success rect {
+  fill: #e1f0e7;
+  stroke: #2d6a4f;
+}
+
+.packet.success text {
+  fill: #1f4d39;
+}
+
+/* No movement: the packet waits halfway along the line instead. */
+@media (prefers-reduced-motion: reduce) {
+  .actor,
+  .actor * {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .packet {
+    animation: none;
+    transform: translate(
+      calc((var(--sx) + var(--tx)) * 0.5px),
+      calc((var(--sy) + var(--ty)) * 0.5px)
+    );
+  }
+}
+
+.packet.error rect {
+  fill: #fff;
+  stroke: #a4161a;
+  stroke-dasharray: 5 3;
+}
+
+.packet.error text {
+  fill: #a4161a;
+}
+
+.actor.rejected {
+  position: relative;
+  border: 2px dashed #a4161a;
+}
+
+.actor-badge {
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  margin-bottom: 0.4rem;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #a4161a;
+  white-space: nowrap;
+}
+
+@media (max-width: 640px) {
+  /* The badge sits on top of the line when the diagram is stacked. */
+  .actor-badge {
+    padding: 0 0.4rem;
+    background: #fbfaf8;
+  }
+}
