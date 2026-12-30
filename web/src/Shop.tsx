@@ -33,11 +33,9 @@ export default function Shop({ onPurchase, onReset }: ShopProps) {
     };
   }, []);
 
-  // A seat that turned out to be taken no longer counts as selected.
+  // Taken seats can be selected too, to show how the API refuses the sale.
   const selected =
-    state.status === "ready"
-      ? state.seats.find((seat) => seat.id === selectedId && !seat.taken)
-      : undefined;
+    state.status === "ready" ? state.seats.find((seat) => seat.id === selectedId) : undefined;
 
   function selectSeat(id: number) {
     setSelectedId(id === selectedId ? null : id);
@@ -62,6 +60,7 @@ export default function Shop({ onPurchase, onReset }: ShopProps) {
     }
     // Reload after a failure too: the seat may have just been sold to someone else.
     await reloadSeats();
+    setSelectedId(null);
     setBusy(false);
   }
 
@@ -122,7 +121,7 @@ export default function Shop({ onPurchase, onReset }: ShopProps) {
                 autoComplete="off"
               />
               <button type="submit" disabled={!selected || !buyerName.trim() || busy}>
-                {selected ? `Buy seat ${selected.label}` : "Select a seat"}
+                {buttonLabel(selected)}
               </button>
             </div>
           </form>
@@ -140,6 +139,11 @@ export default function Shop({ onPurchase, onReset }: ShopProps) {
   );
 }
 
+function buttonLabel(selected: Seat | undefined) {
+  if (!selected) return "Select a seat";
+  return selected.taken ? `Try taken seat ${selected.label}` : `Buy seat ${selected.label}`;
+}
+
 type SeatMapProps = {
   seats: Seat[];
   selectedId: number | undefined;
@@ -148,6 +152,7 @@ type SeatMapProps = {
 };
 
 function SeatMap({ seats, selectedId, disabled, onSelect }: SeatMapProps) {
+  const available = seats.filter((seat) => !seat.taken).length;
   const rows = new Map<string, Seat[]>();
   for (const seat of seats) {
     const row = rowOf(seat);
@@ -164,7 +169,7 @@ function SeatMap({ seats, selectedId, disabled, onSelect }: SeatMapProps) {
               key={seat.id}
               type="button"
               className={seat.taken ? "seat taken" : "seat"}
-              disabled={seat.taken || disabled}
+              disabled={disabled}
               aria-pressed={seat.id === selectedId}
               onClick={() => onSelect(seat.id)}
               aria-label={`Seat ${seat.label}${seat.taken ? ", taken" : ", available"}`}
@@ -174,7 +179,10 @@ function SeatMap({ seats, selectedId, disabled, onSelect }: SeatMapProps) {
           ))}
         </div>
       ))}
-      <p className="note">{seats.filter((s) => !s.taken).length} of {seats.length} seats available</p>
+      <p className="note">
+        {available} of {seats.length} seats available.
+        {available < seats.length && " Try a taken one to see it refused."}
+      </p>
     </div>
   );
 }

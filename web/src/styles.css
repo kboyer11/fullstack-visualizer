@@ -88,10 +88,15 @@ h1 {
 
 .seat.taken {
   border-style: dashed;
-  border-color: #a5a5ad;
+  border-color: #8a8a93;
   background: #e4e2dc;
-  color: #a5a5ad;
+  color: #6b6b75;
   text-decoration: line-through;
+}
+
+.seat.taken[aria-pressed="true"] {
+  background: #6b6b75;
+  color: #fff;
 }
 
 .note {
