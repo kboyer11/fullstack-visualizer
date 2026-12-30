@@ -161,7 +161,7 @@ h1 {
 
 .layout {
   display: grid;
-  grid-template-columns: minmax(22rem, 2fr) 5fr;
+  grid-template-columns: minmax(27rem, 2fr) 5fr;
   min-height: 100vh;
 }
 
@@ -178,7 +178,7 @@ h2 {
   font-size: 1.4rem;
 }
 
-@media (max-width: 1300px) {
+@media (max-width: 1450px) {
   .layout {
     grid-template-columns: minmax(0, 1fr);
   }

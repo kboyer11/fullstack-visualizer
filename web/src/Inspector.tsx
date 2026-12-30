@@ -14,7 +14,7 @@ export default function Inspector({ replay, seats, error }: InspectorProps) {
   // On narrow screens the diagram sits below the shop, so bring it into view.
   useEffect(() => {
     if (steps.length === 0) return;
-    if (!window.matchMedia("(max-width: 1300px)").matches) return;
+    if (!window.matchMedia("(max-width: 1450px)").matches) return;
     const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     section.current?.scrollIntoView({ behavior: calm ? "auto" : "smooth" });
   }, [steps]);
