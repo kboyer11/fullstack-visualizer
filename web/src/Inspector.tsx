@@ -22,6 +22,19 @@ export default function Inspector({ replay, seats, error }: InspectorProps) {
   const caption = step && captionFor(step);
   const atEnd = index >= steps.length - 1;
 
+  // Left and right arrow keys step through the replay, except while typing a name.
+  useEffect(() => {
+    function onKey(event: KeyboardEvent) {
+      if (event.target instanceof HTMLInputElement || event.ctrlKey || event.altKey || event.metaKey) return;
+      if (event.key === "ArrowRight" && !atEnd) replay.goTo(index + 1);
+      else if (event.key === "ArrowLeft" && index > 0) replay.goTo(index - 1);
+      else return;
+      event.preventDefault();
+    }
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [replay.goTo, index, atEnd]);
+
   return (
     <section ref={section} className="inspector" aria-labelledby="inspector-title">
       <h2 id="inspector-title">How the parts work together</h2>
