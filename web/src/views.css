@@ -108,7 +108,7 @@
 /* The API box: gates the request passes through in order. */
 .gates {
   display: grid;
-  gap: 0.35rem;
+  gap: 0.95rem;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -116,6 +116,7 @@
 }
 
 .gate {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 0.5rem;
@@ -124,6 +125,26 @@
   border-radius: 0.4rem;
   color: #6b6b75;
   transition: border-color 200ms, background 200ms;
+}
+
+/* An arrow leads into each gate, and lights up once the request gets there. */
+.gate + .gate::before {
+  position: absolute;
+  bottom: 100%;
+  left: 0.62rem;
+  color: #cfcdc6;
+  font-size: 0.8rem;
+  line-height: 0.95rem;
+  content: "▼";
+}
+
+.gate.active::before,
+.gate.passed::before {
+  color: #2d6a4f;
+}
+
+.gate.failed::before {
+  color: #a4161a;
 }
 
 .gate small {

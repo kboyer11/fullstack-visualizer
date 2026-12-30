@@ -1,6 +1,4 @@
 import {
-  BaseEdge,
-  getStraightPath,
   Handle,
   Position,
   ReactFlow,
@@ -42,6 +40,7 @@ const NODE_WIDTH = 240;
 const NODE_HEIGHT = 256;
 const PACKET_WIDTH = 104;
 const PACKET_HEIGHT = 42;
+const LANE_SHIFT = 10; // distance of each lane from the middle of the link
 
 function buildNodes(vertical: boolean): ActorNode[] {
   return ACTORS.map(({ id, ...data }, i) => ({
@@ -165,37 +164,61 @@ function ActorCard({ id, data }: NodeProps<ActorNode>) {
   );
 }
 
+// Each link has two lanes: requests go one way, replies come back the other.
 function Link({ source, target, sourceX, sourceY, targetX, targetY }: EdgeProps<LinkEdge>) {
-  const { step, run, onLanded } = useMoment();
-  const [path] = getStraightPath({ sourceX, sourceY, targetX, targetY });
-  const forward = step?.from === source && step.to === target;
-  const backward = step?.from === target && step.to === source;
-
-  // Keep the whole packet visible: start and stop just outside the boxes.
+  const { steps, index, step, run, scene, onLanded } = useMoment();
   const vertical = sourceX === targetX;
-  const gapX = vertical ? 0 : PACKET_WIDTH / 2 + 4;
-  const gapY = vertical ? PACKET_HEIGHT / 2 + 4 : 0;
-  const start = { x: sourceX + gapX, y: sourceY + gapY };
-  const end = { x: targetX - gapX, y: targetY - gapY };
-  const [from, to] = forward ? [start, end] : [end, start];
-  const ends = { "--sx": from.x, "--sy": from.y, "--tx": to.x, "--ty": to.y };
+
+  // A line from box to box, shifted sideways and trimmed so it does not touch them.
+  const lane = (shift: number, trim: number) =>
+    vertical
+      ? { x1: sourceX + shift, y1: sourceY + trim, x2: targetX + shift, y2: targetY - trim }
+      : { x1: sourceX + trim, y1: sourceY + shift, x2: targetX - trim, y2: targetY + shift };
+  const flip = (l: Line): Line => ({ x1: l.x2, y1: l.y2, x2: l.x1, y2: l.y1 });
+
+  // Packets ride beside their lane, so the arrow stays visible.
+  const packetSize = vertical ? PACKET_WIDTH : PACKET_HEIGHT;
+  const ride = LANE_SHIFT + 8 + packetSize / 2;
+  const trim = (vertical ? PACKET_HEIGHT : PACKET_WIDTH) / 2 + 4;
+
+  return [
+    { from: source, to: target, line: lane(-LANE_SHIFT, 6), path: lane(-ride, trim) },
+    { from: target, to: source, line: flip(lane(LANE_SHIFT, 6)), path: flip(lane(ride, trim)) },
+  ].map(({ from, to, line, path }) => {
+    const travels = (s: Step | undefined) => s?.from === from && s.to === to;
+    const latest = steps.slice(0, index + 1).filter(travels).at(-1);
+    const active = step !== undefined && travels(step);
+    const kind = latest ? describePacket(latest, scene).kind : "idle";
+    return (
+      <g key={from}>
+        <Arrow line={line} className={`arrow ${kind}${active ? " active" : ""}`} />
+        {active && <Packet key={run} step={step} path={path} onLanded={onLanded} />}
+      </g>
+    );
+  });
+}
+
+type Line = { x1: number; y1: number; x2: number; y2: number };
+
+function Arrow({ line, className }: { line: Line; className: string }) {
+  const { x1, y1, x2, y2 } = line;
+  const angle = (Math.atan2(y2 - y1, x2 - x1) * 180) / Math.PI;
   return (
-    <>
-      <BaseEdge path={path} className="link" />
-      {step && (forward || backward) && (
-        <Packet key={run} step={step} style={ends as CSSProperties} onLanded={onLanded} />
-      )}
-    </>
+    <g className={className}>
+      <line {...line} />
+      <path d="M-11,-7 L2,0 L-11,7 Z" transform={`translate(${x2} ${y2}) rotate(${angle})`} />
+    </g>
   );
 }
 
-type PacketProps = { step: Step; style: CSSProperties; onLanded: () => void };
+type PacketProps = { step: Step; path: Line; onLanded: () => void };
 
-function Packet({ step, style, onLanded }: PacketProps) {
+function Packet({ step, path, onLanded }: PacketProps) {
   const { scene } = useMoment();
   const { kind, label, content } = describePacket(step, scene);
+  const style = { "--sx": path.x1, "--sy": path.y1, "--tx": path.x2, "--ty": path.y2 };
   return (
-    <g className={`packet ${kind}`} style={style} onAnimationEnd={onLanded}>
+    <g className={`packet ${kind}`} style={style as CSSProperties} onAnimationEnd={onLanded}>
       <rect
         x={-PACKET_WIDTH / 2}
         y={-PACKET_HEIGHT / 2}
