@@ -1,8 +1,10 @@
 import express, { type ErrorRequestHandler } from "express";
-import { pool } from "./db.js";
+import { pool, tracedQuery } from "./db.js";
+import { getTrace, recordStep, traceRequests } from "./trace.js";
 
 const app = express();
-app.use(express.json());
+app.use(express.json({ limit: "10kb" }));
+app.use(traceRequests);
 
 app.get("/health", async (_req, res) => {
   await pool.query("SELECT 1");
@@ -24,43 +26,69 @@ const UNIQUE_VIOLATION = "23505"; // Postgres error code
 const MAX_NAME_LENGTH = 50;
 const MAX_SEAT_ID = 2_147_483_647; // largest Postgres INTEGER
 
+function findProblem(seatId: unknown, name: string): string | null {
+  if (!Number.isInteger(seatId) || Number(seatId) < 1 || Number(seatId) > MAX_SEAT_ID) {
+    return "seatId must be a positive whole number";
+  }
+  if (name.length === 0 || name.length > MAX_NAME_LENGTH) {
+    return `buyerName must be 1 to ${MAX_NAME_LENGTH} characters`;
+  }
+  return null;
+}
+
 // Buy a seat.
 app.post("/tickets", async (req, res) => {
   const { seatId, buyerName } = req.body ?? {};
   const name = typeof buyerName === "string" ? buyerName.trim() : "";
 
-  if (!Number.isInteger(seatId) || seatId < 1 || seatId > MAX_SEAT_ID) {
-    res.status(400).json({ error: "seatId must be a positive whole number" });
-    return;
-  }
-  if (name.length === 0 || name.length > MAX_NAME_LENGTH) {
-    res.status(400).json({ error: `buyerName must be 1 to ${MAX_NAME_LENGTH} characters` });
+  const invalid = findProblem(seatId, name);
+  recordStep({
+    from: "api",
+    to: "api",
+    type: "api.validate",
+    durationMs: null,
+    status: invalid ? "error" : "ok",
+    detail: { seatId, buyerName, ...(invalid && { error: invalid }) },
+  });
+  if (invalid) {
+    res.status(400).json({ error: invalid });
     return;
   }
 
-  const { rows: seats } = await pool.query(
+  const { rows: seats } = await tracedQuery(
+    "db.check",
     `SELECT s.label, (t.id IS NOT NULL) AS taken
-       FROM seats s
-       LEFT JOIN tickets t ON t.seat_id = s.id
-      WHERE s.id = $1`,
+  FROM seats s
+  LEFT JOIN tickets t ON t.seat_id = s.id
+ WHERE s.id = $1`,
     [seatId],
   );
   const seat = seats[0];
-  if (!seat) {
-    res.status(404).json({ error: "That seat does not exist" });
-    return;
-  }
-  const takenError = { error: `Seat ${seat.label} is already taken` };
-  if (seat.taken) {
-    res.status(409).json(takenError);
+  const takenError = `Seat ${seat?.label} is already taken`;
+  const refusal = !seat
+    ? { status: 404, error: "That seat does not exist" }
+    : seat.taken
+      ? { status: 409, error: takenError }
+      : null;
+  recordStep({
+    from: "api",
+    to: "api",
+    type: "api.decide",
+    durationMs: null,
+    status: refusal ? "error" : "ok",
+    detail: refusal ?? { seat: seat.label, taken: false },
+  });
+  if (refusal) {
+    res.status(refusal.status).json({ error: refusal.error });
     return;
   }
 
   try {
-    const { rows } = await pool.query(
+    const { rows } = await tracedQuery(
+      "db.insert",
       `INSERT INTO tickets (seat_id, buyer_name)
-       VALUES ($1, $2)
-       RETURNING id, seat_id AS "seatId", buyer_name AS "buyerName", created_at AS "createdAt"`,
+VALUES ($1, $2)
+RETURNING id, seat_id AS "seatId", buyer_name AS "buyerName", created_at AS "createdAt"`,
       [seatId, name],
     );
     res.status(201).json(rows[0]);
@@ -68,11 +96,21 @@ app.post("/tickets", async (req, res) => {
     // Someone bought the seat between our check and our insert.
     // The UNIQUE rule on seat_id stopped the double sale.
     if ((err as { code?: string }).code === UNIQUE_VIOLATION) {
-      res.status(409).json(takenError);
+      res.status(409).json({ error: takenError });
       return;
     }
     throw err;
   }
+});
+
+// Return the recorded steps for one click.
+app.get("/traces/:id", (req, res) => {
+  const steps = getTrace(req.params.id);
+  if (!steps) {
+    res.status(404).json({ error: "Trace not found" });
+    return;
+  }
+  res.json(steps);
 });
 
 // Express 5 forwards errors thrown in async handlers here.
