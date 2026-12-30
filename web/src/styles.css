@@ -308,3 +308,94 @@ h2 {
     );
   }
 }
+
+.caption {
+  min-height: 5rem;
+  margin-top: 1rem;
+  padding: 1rem 1.25rem;
+  border-left: 4px solid #3c6e71;
+  background: #fff;
+}
+
+.caption p {
+  margin: 0;
+}
+
+.caption .caption-title {
+  margin-bottom: 0.25rem;
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+.speed {
+  text-align: left;
+}
+
+.steps {
+  display: grid;
+  grid-template-columns: 17rem minmax(0, 1fr);
+  gap: 1.5rem;
+  align-items: start;
+}
+
+.steps ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.steps li button {
+  width: 100%;
+  padding: 0.4rem 0.6rem;
+  border: 0;
+  border-left: 3px solid transparent;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 0.9rem;
+  text-align: left;
+  cursor: pointer;
+}
+
+.steps li button:hover {
+  background: #efede8;
+}
+
+.steps li button[aria-current="step"] {
+  border-left-color: #3c6e71;
+  background: #e3eeee;
+  font-weight: 700;
+}
+
+.details {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0;
+}
+
+.details dt {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #6b6b75;
+}
+
+.details dd {
+  margin: 0.15rem 0 0;
+  font-size: 0.9rem;
+}
+
+.details pre {
+  margin: 0;
+  padding: 0.6rem 0.75rem;
+  border-radius: 0.4rem;
+  background: #efede8;
+  font-size: 0.8rem;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 640px) {
+  .steps {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
