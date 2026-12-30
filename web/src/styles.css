@@ -15,14 +15,6 @@ body {
   padding: 3rem 1.5rem;
 }
 
-.eyebrow {
-  margin: 0;
-  font-size: 0.8rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: #6b6b75;
-}
-
 h1 {
   margin: 0.25rem 0 2rem;
   font-size: 1.9rem;
@@ -191,28 +183,16 @@ h2 {
 }
 
 .caption {
-  min-height: 5rem;
   margin-top: 1rem;
   padding: 1rem 1.25rem;
   border-left: 4px solid #3c6e71;
   background: #fff;
-}
-
-.caption p {
-  margin: 0;
-}
-
-.caption .caption-title {
-  margin-bottom: 0.25rem;
   font-size: 1.1rem;
   font-weight: 700;
 }
 
-.speed {
-  text-align: left;
-}
-
 .steps {
+  margin-top: 1.25rem;
   display: grid;
   grid-template-columns: 17rem minmax(0, 1fr);
   gap: 1.5rem;

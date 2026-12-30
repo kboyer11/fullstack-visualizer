@@ -89,7 +89,6 @@ export default function Shop({ onPurchase, onReset }: ShopProps) {
   return (
     <main className="shop">
       <header>
-        <p className="eyebrow">Demo ticket shop</p>
         <h1>The Evening Show</h1>
       </header>
 
@@ -181,7 +180,6 @@ function SeatMap({ seats, selectedId, disabled, onSelect }: SeatMapProps) {
       ))}
       <p className="note">
         {available} of {seats.length} seats available.
-        {available < seats.length && " Try a taken one to see it refused."}
       </p>
     </div>
   );

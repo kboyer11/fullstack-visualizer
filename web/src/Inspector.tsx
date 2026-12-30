@@ -21,25 +21,16 @@ export default function Inspector({ replay, seats, error }: InspectorProps) {
 
   const caption = step && captionFor(step);
   const atEnd = index >= steps.length - 1;
-  const total = steps.at(-1)?.durationMs;
 
   return (
     <section ref={section} className="inspector" aria-labelledby="inspector-title">
-      <p className="eyebrow">Behind the click</p>
       <h2 id="inspector-title">How the parts work together</h2>
       <Diagram replay={replay} seats={seats} />
 
       <div className={step?.status === "error" ? "caption error" : "caption"} aria-live="polite">
-        {caption ? (
-          <>
-            <p className="caption-title">
-              {index + 1}. {caption.title}
-            </p>
-            <p>{caption.text}</p>
-          </>
-        ) : (
-          <p>{error ?? "Buy a ticket to see what happens behind the click."}</p>
-        )}
+        {caption
+          ? `${index + 1}. ${caption}`
+          : (error ?? "Buy a ticket to see what happens behind the click.")}
       </div>
 
       {step && (
@@ -64,9 +55,6 @@ export default function Inspector({ replay, seats, error }: InspectorProps) {
               Replay
             </button>
           </div>
-          <p className="note speed">
-            Slowed down so you can follow it. The real request took {total} ms.
-          </p>
           <div className="steps">
             <ol>
               {steps.map((s, i) => (
@@ -77,7 +65,7 @@ export default function Inspector({ replay, seats, error }: InspectorProps) {
                     onClick={() => replay.goTo(i)}
                   >
                     {i + 1}. {s.status === "error" && "✕ "}
-                    {captionFor(s).title}
+                    {captionFor(s)}
                   </button>
                 </li>
               ))}
