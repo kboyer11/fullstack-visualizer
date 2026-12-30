@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from "react";
-import { buyTicket, fetchSeats, type Seat } from "./api";
+import { buyTicket, fetchSeats, type Purchase, type Seat } from "./api";
 
 type LoadState =
   | { status: "loading" }
@@ -11,7 +11,7 @@ function rowOf(seat: Seat) {
   return seat.label.replace(/\d+$/, "");
 }
 
-export default function Shop() {
+export default function Shop({ onPurchase }: { onPurchase: (purchase: Purchase) => void }) {
   const [state, setState] = useState<LoadState>({ status: "loading" });
   const [selectedId, setSelectedId] = useState<number | null>(null);
   const [buyerName, setBuyerName] = useState("");
@@ -45,8 +45,13 @@ export default function Shop() {
     setBuying(true);
     setResult(null);
     try {
-      await buyTicket(selected.id, buyerName);
-      setResult({ ok: true, message: `Seat ${selected.label} is yours.` });
+      const purchase = await buyTicket(selected.id, buyerName);
+      setResult(
+        purchase.error
+          ? { ok: false, message: `Could not buy the ticket: ${purchase.error}` }
+          : { ok: true, message: `Seat ${selected.label} is yours.` },
+      );
+      onPurchase(purchase);
     } catch (err) {
       setResult({ ok: false, message: `Could not buy the ticket: ${(err as Error).message}` });
     }
