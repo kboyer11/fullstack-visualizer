@@ -1,6 +1,6 @@
 import express, { type ErrorRequestHandler } from "express";
 import { pool, tracedQuery } from "./db.js";
-import { recordStep, traceRequests } from "./trace.js";
+import { getTrace, recordStep, traceRequests } from "./trace.js";
 
 const app = express();
 app.use(express.json());
@@ -101,6 +101,16 @@ RETURNING id, seat_id AS "seatId", buyer_name AS "buyerName", created_at AS "cre
     }
     throw err;
   }
+});
+
+// Return the recorded steps for one click.
+app.get("/traces/:id", (req, res) => {
+  const steps = getTrace(req.params.id);
+  if (!steps) {
+    res.status(404).json({ error: "Trace not found" });
+    return;
+  }
+  res.json(steps);
 });
 
 // Express 5 forwards errors thrown in async handlers here.
