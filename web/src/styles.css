@@ -232,10 +232,6 @@ h2 {
   }
 }
 
-.actor {
-  transition: border-color 200ms, box-shadow 200ms;
-}
-
 .actor.active {
   border-color: #3c6e71;
   box-shadow: 0 0 0 4px #cfe0e0;
@@ -243,7 +239,19 @@ h2 {
 
 /* Light up when the packet lands, not when it leaves. */
 .actor.arriving {
-  transition-delay: 1100ms;
+  animation: arrive 200ms 1100ms backwards;
+}
+
+@keyframes arrive {
+  from {
+    border-color: #a5a5ad;
+    box-shadow: none;
+  }
+}
+
+.diagram.paused .actor,
+.diagram.paused .packet {
+  animation-play-state: paused;
 }
 
 .packet {
@@ -301,8 +309,8 @@ h2 {
 
 /* No movement: the packet waits halfway along the line instead. */
 @media (prefers-reduced-motion: reduce) {
-  .actor {
-    transition: none;
+  .actor.arriving {
+    animation: none;
   }
 
   .packet {
@@ -445,4 +453,29 @@ h2 {
 
 .caption.error {
   border-left-color: #a4161a;
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+
+.controls button {
+  min-width: 5rem;
+  padding: 0.45rem 0.75rem;
+  border: 1.5px solid #3c6e71;
+  border-radius: 0.4rem;
+  background: #fff;
+  color: #3c6e71;
+  font: inherit;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.controls button:disabled {
+  border-color: #d0cec7;
+  color: #6b6b75;
+  cursor: not-allowed;
 }

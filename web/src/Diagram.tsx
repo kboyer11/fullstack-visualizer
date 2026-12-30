@@ -61,7 +61,10 @@ export default function Diagram({ replay }: { replay: Replay }) {
   const panel = useRef<HTMLDivElement>(null);
 
   return (
-    <div ref={panel} className="diagram" role="group" aria-label="Diagram: browser, API, and database">
+    <div
+      ref={panel}
+      className={replay.paused ? "diagram paused" : "diagram"}
+      role="group" aria-label="Diagram: browser, API, and database">
       <ReplayContext value={replay}>
         <ReactFlow
           key={vertical ? "column" : "row"}
