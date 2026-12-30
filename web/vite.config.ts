@@ -14,6 +14,17 @@ export default defineConfig({
         changeOrigin: true,
         rewrite: (path) => path.replace(/^\/api/, ""),
       },
+      // The architecture tour: through the load balancer, or straight to one server.
+      "/tour": {
+        target: process.env.TOUR_URL ?? "http://localhost:8080",
+        changeOrigin: true,
+        rewrite: (path) => path.replace(/^\/tour/, ""),
+      },
+      "/one-server": {
+        target: process.env.ONE_SERVER_URL ?? "http://localhost:3001",
+        changeOrigin: true,
+        rewrite: (path) => path.replace(/^\/one-server/, ""),
+      },
     },
   },
 });
