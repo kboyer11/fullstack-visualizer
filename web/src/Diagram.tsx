@@ -27,6 +27,8 @@ const ACTORS = [
 
 const NODE_WIDTH = 180;
 const NODE_HEIGHT = 110;
+const PACKET_WIDTH = 76;
+const PACKET_HEIGHT = 30;
 
 function buildNodes(vertical: boolean): ActorNode[] {
   return ACTORS.map(({ id, ...data }, i) => ({
@@ -129,7 +131,16 @@ function Link({ source, target, sourceX, sourceY, targetX, targetY }: EdgeProps<
   const forward = step?.from === source && step.to === target;
   const backward = step?.from === target && step.to === source;
 
-  const ends = { "--sx": sourceX, "--sy": sourceY, "--tx": targetX, "--ty": targetY };
+  // Keep the whole packet visible: start and stop just outside the boxes.
+  const vertical = sourceX === targetX;
+  const gapX = vertical ? 0 : PACKET_WIDTH / 2 + 4;
+  const gapY = vertical ? PACKET_HEIGHT / 2 + 4 : 0;
+  const ends = {
+    "--sx": sourceX + gapX,
+    "--sy": sourceY + gapY,
+    "--tx": targetX - gapX,
+    "--ty": targetY - gapY,
+  };
   return (
     <>
       <BaseEdge path={path} className="link" />
@@ -144,7 +155,13 @@ function Packet({ step, style, backward }: { step: Step; style: CSSProperties; b
   const { kind, label } = describePacket(step);
   return (
     <g className={`packet ${kind}${backward ? " backward" : ""}`} style={style}>
-      <rect x={-38} y={-15} width={76} height={30} rx={kind === "query" ? 2 : 15} />
+      <rect
+        x={-PACKET_WIDTH / 2}
+        y={-PACKET_HEIGHT / 2}
+        width={PACKET_WIDTH}
+        height={PACKET_HEIGHT}
+        rx={kind === "query" ? 2 : PACKET_HEIGHT / 2}
+      />
       <text textAnchor="middle" dominantBaseline="central">
         {label}
       </text>
