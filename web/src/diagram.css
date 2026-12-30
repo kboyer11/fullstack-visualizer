@@ -91,6 +91,11 @@
   font-weight: 700;
 }
 
+.packet .packet-content {
+  font-size: 0.75rem;
+  font-weight: 400;
+}
+
 .packet.request rect {
   fill: #3c6e71;
   stroke: #3c6e71;

@@ -40,8 +40,8 @@ const ACTORS = [
 
 const NODE_WIDTH = 240;
 const NODE_HEIGHT = 235;
-const PACKET_WIDTH = 76;
-const PACKET_HEIGHT = 30;
+const PACKET_WIDTH = 104;
+const PACKET_HEIGHT = 42;
 
 function buildNodes(vertical: boolean): ActorNode[] {
   return ACTORS.map(({ id, ...data }, i) => ({
@@ -192,7 +192,8 @@ function Link({ source, target, sourceX, sourceY, targetX, targetY }: EdgeProps<
 type PacketProps = { step: Step; style: CSSProperties; onLanded: () => void };
 
 function Packet({ step, style, onLanded }: PacketProps) {
-  const { kind, label } = describePacket(step);
+  const { scene } = useMoment();
+  const { kind, label, content } = describePacket(step, scene);
   return (
     <g className={`packet ${kind}`} style={style} onAnimationEnd={onLanded}>
       <rect
@@ -202,21 +203,47 @@ function Packet({ step, style, onLanded }: PacketProps) {
         height={PACKET_HEIGHT}
         rx={kind === "query" ? 2 : PACKET_HEIGHT / 2}
       />
-      <text textAnchor="middle" dominantBaseline="central">
+      <text textAnchor="middle" y={-4}>
         {label}
+      </text>
+      <text className="packet-content" textAnchor="middle" y={12}>
+        {content}
       </text>
     </g>
   );
 }
 
 type PacketKind = "request" | "query" | "success" | "error";
+type PacketInfo = { kind: PacketKind; label: string; content: string };
 
-function describePacket(step: Step): { kind: PacketKind; label: string } {
-  if (step.type === "browser.send") return { kind: "request", label: "POST" };
-  if (step.status === "error") {
-    return { kind: "error", label: `✕ ${step.detail.status ?? "error"}` };
+// What the packet is, and the real data it carries.
+function describePacket(step: Step, { order, db }: Scene): PacketInfo {
+  const seat = order?.seatLabel ?? "";
+  const buyer = shorten(order?.buyerName ?? "");
+  const failed = step.status === "error";
+  switch (step.type) {
+    case "browser.send":
+      return { kind: "request", label: "POST", content: `${seat}, ${buyer}` };
+    case "db.check":
+      return { kind: "query", label: "SELECT", content: `seat ${seat}` };
+    case "db.insert":
+      return { kind: "query", label: "INSERT", content: `${seat}, ${buyer}` };
+    case "db.check.result":
+      if (failed) break;
+      return { kind: "success", label: "✓ 1 row", content: db.ticketFound ? "taken" : "free" };
+    case "db.insert.result":
+      if (failed) break;
+      return { kind: "success", label: "✓ Saved", content: `ticket #${db.ticketId}` };
+    case "browser.receive":
+      return {
+        kind: failed ? "error" : "success",
+        label: `${failed ? "✕" : "✓"} ${step.detail.status}`,
+        content: failed ? "not sold" : `ticket #${db.ticketId}`,
+      };
   }
-  if (step.type === "browser.receive") return { kind: "success", label: `✓ ${step.detail.status}` };
-  if (step.to === "db") return { kind: "query", label: "SQL" };
-  return { kind: "success", label: "✓ rows" };
+  return { kind: "error", label: "✕ Error", content: String(step.detail.code ?? "") };
+}
+
+function shorten(text: string) {
+  return text.length > 9 ? `${text.slice(0, 8)}…` : text;
 }
