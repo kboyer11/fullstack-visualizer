@@ -16,7 +16,7 @@ export default function Inspector({ replay, error }: InspectorProps) {
       <h2 id="inspector-title">How the parts work together</h2>
       <Diagram replay={replay} />
 
-      <div className="caption" aria-live="polite">
+      <div className={step?.status === "error" ? "caption error" : "caption"} aria-live="polite">
         {caption ? (
           <>
             <p className="caption-title">
@@ -43,7 +43,8 @@ export default function Inspector({ replay, error }: InspectorProps) {
                     aria-current={i === index ? "step" : undefined}
                     onClick={() => replay.goTo(i)}
                   >
-                    {i + 1}. {captionFor(s).title}
+                    {i + 1}. {s.status === "error" && "✕ "}
+                    {captionFor(s).title}
                   </button>
                 </li>
               ))}

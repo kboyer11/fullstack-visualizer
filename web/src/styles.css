@@ -417,3 +417,32 @@ h2 {
   font-size: 0.85rem;
   cursor: pointer;
 }
+
+.packet.error rect {
+  fill: #fff;
+  stroke: #a4161a;
+  stroke-dasharray: 5 3;
+}
+
+.packet.error text {
+  fill: #a4161a;
+}
+
+.actor.rejected {
+  position: relative;
+  border: 2px dashed #a4161a;
+}
+
+.actor-badge {
+  position: absolute;
+  bottom: 100%;
+  margin-bottom: 0.4rem;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #a4161a;
+  white-space: nowrap;
+}
+
+.caption.error {
+  border-left-color: #a4161a;
+}

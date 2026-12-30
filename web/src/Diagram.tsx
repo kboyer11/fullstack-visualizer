@@ -48,7 +48,12 @@ const NODE_TYPES = { actor: ActorCard };
 const EDGE_TYPES = { link: Link };
 
 // Nodes and edges read the current step from here, so the arrays above never change.
-const ReplayContext = createContext<Pick<Replay, "step" | "run">>({ step: undefined, run: 0 });
+const ReplayContext = createContext<Pick<Replay, "steps" | "index" | "step" | "run">>({
+  steps: [],
+  index: 0,
+  step: undefined,
+  run: 0,
+});
 
 export default function Diagram({ replay }: { replay: Replay }) {
   const vertical = useMediaQuery("(max-width: 640px)");
@@ -96,12 +101,16 @@ function FitOnResize({ panel }: { panel: RefObject<HTMLDivElement | null> }) {
 }
 
 function ActorCard({ id, data }: NodeProps<ActorNode>) {
-  const { step } = useContext(ReplayContext);
+  const { steps, index, step } = useContext(ReplayContext);
   const active = step?.to === id;
+  // The first failed step shows where the request was turned away. It stays marked from then on.
+  const failedAt = steps.findIndex((s) => s.status === "error");
+  const rejected = failedAt !== -1 && index >= failedAt && steps[failedAt].from === id;
   const arriving = active && step.from !== step.to;
 
   return (
-    <div className={`actor${active ? " active" : ""}${arriving ? " arriving" : ""}`}>
+    <div className={`actor${active ? " active" : ""}${arriving ? " arriving" : ""}${rejected ? " rejected" : ""}`}>
+      {rejected && <span className="actor-badge">✕ Rejected here</span>}
       <Handle type="target" position={data.vertical ? Position.Top : Position.Left} />
       <strong>{data.label}</strong>
       <span className="actor-tech">{data.tech}</span>
@@ -140,8 +149,13 @@ function Packet({ step, style, backward }: { step: Step; style: CSSProperties; b
   );
 }
 
-function describePacket(step: Step): { kind: "request" | "query" | "success"; label: string } {
+type PacketKind = "request" | "query" | "success" | "error";
+
+function describePacket(step: Step): { kind: PacketKind; label: string } {
   if (step.type === "browser.send") return { kind: "request", label: "POST" };
+  if (step.status === "error") {
+    return { kind: "error", label: `✕ ${step.detail.status ?? "error"}` };
+  }
   if (step.type === "browser.receive") return { kind: "success", label: `✓ ${step.detail.status}` };
   if (step.to === "db") return { kind: "query", label: "SQL" };
   return { kind: "success", label: "✓ rows" };
