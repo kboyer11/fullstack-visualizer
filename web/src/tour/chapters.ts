@@ -20,7 +20,7 @@ const ticketRow = (e: TourEvent) => ({
 function finder(events: TourEvent[]) {
   return (type: string, req: number): TourEvent => {
     const event = events.find((e) => e.type === type && e.req === req);
-    if (!event) throw new Error(`no "${type}" was recorded`);
+    if (!event) throw new Error(`No "${type}" step was recorded`);
     return event;
   };
 }
@@ -257,7 +257,7 @@ const replica: Chapter = {
     const saved = find("db.saved", 1);
     const copy = find("replica.copied", 1);
     const read = find("db.read", 2);
-    if (!copy.copied) throw new Error("the replica did not copy the ticket in time");
+    if (!copy.copied) throw new Error("The replica did not copy the ticket in time");
 
     const s = tellStory();
     s.beat("A replica is a live copy of the database");

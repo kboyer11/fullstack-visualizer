@@ -38,12 +38,12 @@ export function startRun() {
       },
       body: body && JSON.stringify(body),
     });
-    if (!res.ok) throw new Error(`the server answered ${res.status}`);
+    if (!res.ok) throw new Error(`The server answered ${res.status}`);
     return res.json();
   }
 
   async function events(): Promise<TourEvent[]> {
-    return send("/events", { no: 0 });
+    return send("/events", { no: 0, oneServer: true });
   }
 
   // The worker finishes after the reply, so wait until it has recorded enough.
@@ -54,7 +54,7 @@ export function startRun() {
       if (all.filter((event) => event.type === type).length >= count) return all;
       await new Promise((resolve) => setTimeout(resolve, 100));
     }
-    throw new Error("the worker did not finish in time");
+    throw new Error("The worker did not finish in time");
   }
 
   return { send, events, eventsAfter };
