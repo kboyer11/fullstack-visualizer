@@ -1,7 +1,7 @@
 // One of the identical servers behind the load balancer.
 import express, { type ErrorRequestHandler, type Request } from "express";
 import { readEvents, record, redis, timed, VALID_RUN } from "./events.js";
-import { saveTicket, soldSeats, type Order } from "./tickets.js";
+import { saveTicket, soldSeats, type Order, type Source } from "./tickets.js";
 
 const name = process.env.SERVER_NAME ?? "server";
 const app = express();
@@ -38,8 +38,13 @@ app.post("/tickets", async (req, res) => {
   res.status(201).json({ id: await saveTicket(runOf(req), numberOf(req), order), server: name });
 });
 
+const SOURCES_BY_NAME: Record<string, Source[]> = {
+  replica: ["replica"],
+  all: ["replica", "db-b"],
+};
+
 app.get("/sold", async (req, res) => {
-  const from = req.query.from === "replica" ? "replica" : "db-a";
+  const from = SOURCES_BY_NAME[String(req.query.from)] ?? ["db-a"];
   const seats = await soldSeats(runOf(req), numberOf(req), from, req.query.cache === "1");
   res.json({ seats, server: name });
 });

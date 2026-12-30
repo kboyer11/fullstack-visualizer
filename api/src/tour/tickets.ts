@@ -60,8 +60,16 @@ async function appearsInReplica(id: number): Promise<boolean> {
   return false;
 }
 
-// Lists the seats sold in this run: from the cache if it can, otherwise from a database.
-export async function soldSeats(run: string, req: number, from: "db-a" | "replica", useCache: boolean) {
+const SOURCES = {
+  "db-a": databases["db-a"],
+  "db-b": databases["db-b"],
+  replica,
+};
+export type Source = keyof typeof SOURCES;
+
+// Lists the seats sold in this run: from the cache if it can, otherwise from the databases.
+// With sharding, no single database knows every seat, so the answers are combined.
+export async function soldSeats(run: string, req: number, from: Source[], useCache: boolean) {
   const key = `sold:${run}`;
   if (useCache) {
     const [cached, ms] = await timed(() => redis.get(key));
@@ -69,12 +77,17 @@ export async function soldSeats(run: string, req: number, from: "db-a" | "replic
     if (cached) return JSON.parse(cached) as string[];
   }
 
-  const pool = from === "replica" ? replica : databases["db-a"];
-  const [result, ms] = await timed(() =>
-    pool.query("SELECT seat FROM tickets WHERE run = $1 ORDER BY id", [run]),
+  const answers = await Promise.all(
+    from.map(async (db) => {
+      const [result, ms] = await timed(() =>
+        SOURCES[db].query("SELECT seat FROM tickets WHERE run = $1 ORDER BY id", [run]),
+      );
+      const seats: string[] = result.rows.map((row) => row.seat);
+      await record(run, { type: "db.read", req, db, seats, ms });
+      return seats;
+    }),
   );
-  const seats: string[] = result.rows.map((row) => row.seat);
-  await record(run, { type: "db.read", req, db: from, seats, ms });
+  const seats = answers.flat().sort();
 
   if (useCache) {
     const [, setMs] = await timed(() => redis.set(key, JSON.stringify(seats), { EX: CACHE_SECONDS }));
