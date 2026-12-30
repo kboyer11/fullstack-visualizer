@@ -70,6 +70,22 @@ h1 {
   font-size: 0.8rem;
 }
 
+.seat:enabled {
+  cursor: pointer;
+}
+
+.seat:enabled:hover {
+  background: #e3eeee;
+}
+
+.seat[aria-pressed="true"],
+.seat[aria-pressed="true"]:hover {
+  background: #3c6e71;
+  color: #fff;
+  font-weight: 700;
+  box-shadow: 0 0 0 2px #f6f5f2, 0 0 0 4px #3c6e71;
+}
+
 .seat.taken {
   border-style: dashed;
   border-color: #a5a5ad;
@@ -82,6 +98,56 @@ h1 {
   font-size: 0.9rem;
   color: #6b6b75;
   text-align: center;
+}
+
+.buy {
+  max-width: 24rem;
+  margin: 1.5rem auto 0;
+}
+
+.buy label {
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.buy-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.25rem;
+}
+
+.buy input,
+.buy button {
+  padding: 0.55rem 0.75rem;
+  border: 1.5px solid #3c6e71;
+  border-radius: 0.4rem;
+  font: inherit;
+  font-size: 0.9rem;
+}
+
+.buy input {
+  flex: 1 1 10rem;
+  min-width: 0;
+  background: #fff;
+  color: inherit;
+}
+
+.buy button {
+  background: #3c6e71;
+  color: #fff;
+  cursor: pointer;
+}
+
+.buy button:disabled {
+  border-color: #d0cec7;
+  background: #e4e2dc;
+  color: #6b6b75;
+  cursor: not-allowed;
+}
+
+.note.success {
+  color: #2d6a4f;
 }
 
 .note.error {
