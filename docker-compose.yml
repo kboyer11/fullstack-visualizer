@@ -1,3 +1,31 @@
+x-tour-server: &tour-server
+  build: ./api
+  command: npm run tour:server
+  volumes:
+    - ./api/src:/app/src
+  depends_on:
+    redis:
+      condition: service_healthy
+    db-a:
+      condition: service_healthy
+    db-b:
+      condition: service_healthy
+    db-a-replica:
+      condition: service_healthy
+
+x-tour-db: &tour-db
+  image: postgres:17-alpine
+  environment:
+    POSTGRES_USER: app
+    POSTGRES_PASSWORD: app # local development only
+    POSTGRES_DB: tour
+  healthcheck:
+    # Over TCP, so it only passes once the setup scripts have finished.
+    test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U app -d tour"]
+    interval: 2s
+    timeout: 3s
+    retries: 30
+
 services:
   db:
     image: postgres:17-alpine
@@ -31,6 +59,8 @@ services:
     build: ./web
     environment:
       API_URL: http://api:3000
+      TOUR_URL: http://lb:80
+      ONE_SERVER_URL: http://node-1:3000
       VITE_POLLING: "1" # file events don't cross Windows bind mounts
     ports:
       - "5173:5173"
@@ -38,6 +68,84 @@ services:
       - ./web/src:/app/src
     depends_on:
       - api
+      - lb
+      - worker
+
+  # Everything below is only for the architecture tour. The shop does not use it.
+  lb:
+    image: nginx:1.29-alpine
+    volumes:
+      - ./tour/nginx.conf:/etc/nginx/nginx.conf:ro
+    depends_on:
+      node-1:
+        condition: service_started
+        restart: true
+      node-2:
+        condition: service_started
+        restart: true
+      node-3:
+        condition: service_started
+        restart: true
+
+  node-1:
+    <<: *tour-server
+    environment:
+      SERVER_NAME: node-1
+      REDIS_URL: redis://redis:6379
+
+  node-2:
+    <<: *tour-server
+    environment:
+      SERVER_NAME: node-2
+      REDIS_URL: redis://redis:6379
+
+  node-3:
+    <<: *tour-server
+    environment:
+      SERVER_NAME: node-3
+      REDIS_URL: redis://redis:6379
+
+  worker:
+    <<: *tour-server
+    command: npm run tour:worker
+    environment:
+      SERVER_NAME: worker
+      REDIS_URL: redis://redis:6379
+
+  redis:
+    image: redis:8-alpine
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+
+  db-a:
+    <<: *tour-db
+    command: postgres -c wal_level=logical
+    volumes:
+      - db-a-data:/var/lib/postgresql/data
+      - ./tour/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+      - ./tour/publish.sql:/docker-entrypoint-initdb.d/02-publish.sql:ro
+
+  db-b:
+    <<: *tour-db
+    volumes:
+      - db-b-data:/var/lib/postgresql/data
+      - ./tour/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+
+  db-a-replica:
+    <<: *tour-db
+    volumes:
+      - db-a-replica-data:/var/lib/postgresql/data
+      - ./tour/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+      - ./tour/subscribe.sql:/docker-entrypoint-initdb.d/02-subscribe.sql:ro
+    depends_on:
+      db-a:
+        condition: service_healthy
 
 volumes:
   db-data:
+  db-a-data:
+  db-b-data:
+  db-a-replica-data:

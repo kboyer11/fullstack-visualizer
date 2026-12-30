@@ -4,13 +4,16 @@
   "type": "module",
   "scripts": {
     "dev": "nodemon --legacy-watch --watch src --ext ts --exec tsx src/index.ts",
+    "tour:server": "nodemon --legacy-watch --watch src --ext ts --exec tsx src/tour/server.ts",
+    "tour:worker": "nodemon --legacy-watch --watch src --ext ts --exec tsx src/tour/worker.ts",
     "start": "tsx src/index.ts",
     "typecheck": "tsc --noEmit",
-    "test": "tsx --test src/*.test.ts"
+    "test": "tsx --test src/*.test.ts src/tour/*.test.ts"
   },
   "dependencies": {
     "express": "^5.3.0",
-    "pg": "^8.23.1"
+    "pg": "^8.23.1",
+    "redis": "^6.4.0"
   },
   "devDependencies": {
     "@types/express": "^5.0.6",
