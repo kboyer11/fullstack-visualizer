@@ -39,9 +39,46 @@
   visibility: hidden;
 }
 
-.link {
-  stroke: #a5a5ad;
+/* Arrows show which way data moves. Used lanes keep their colour; the current one flows. */
+.arrow {
+  --arrow: #cfcdc6;
+}
+
+.arrow.request {
+  --arrow: #3c6e71;
+}
+
+.arrow.query {
+  --arrow: #8a5a00;
+}
+
+.arrow.success {
+  --arrow: #2d6a4f;
+}
+
+.arrow.error {
+  --arrow: #a4161a;
+}
+
+.arrow line {
+  stroke: var(--arrow);
   stroke-width: 2;
+}
+
+.arrow path {
+  fill: var(--arrow);
+}
+
+.arrow.active line {
+  stroke-width: 4;
+  stroke-dasharray: 10 6;
+  animation: flow 500ms linear infinite;
+}
+
+@keyframes flow {
+  to {
+    stroke-dashoffset: -16;
+  }
 }
 
 @media (max-width: 640px) {
@@ -56,6 +93,7 @@
 }
 
 .diagram.paused .actor *,
+.diagram.paused .arrow line,
 .diagram.paused .packet {
   animation-play-state: paused;
 }
@@ -131,6 +169,10 @@
     transition: none !important;
   }
 
+  .arrow.active line {
+    animation: none;
+  }
+
   .packet {
     animation: none;
     transform: translate(
@@ -168,9 +210,9 @@
 }
 
 @media (max-width: 640px) {
-  /* The badge sits on top of the line when the diagram is stacked. */
+  /* Keep the badge clear of the arrows when the diagram is stacked. */
   .actor-badge {
-    padding: 0 0.4rem;
-    background: #fbfaf8;
+    left: 0;
+    transform: none;
   }
 }
