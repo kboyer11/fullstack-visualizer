@@ -12,7 +12,7 @@ function rowOf(seat: Seat) {
 }
 
 type ShopProps = {
-  onPurchase: (purchase: Purchase) => void;
+  onPurchase: (purchase: Purchase, seats: Seat[]) => void; // seats as they were before buying
   onReset: () => void;
 };
 
@@ -44,7 +44,7 @@ export default function Shop({ onPurchase, onReset }: ShopProps) {
 
   async function handleBuy(event: FormEvent) {
     event.preventDefault();
-    if (!selected || busy) return;
+    if (state.status !== "ready" || !selected || busy) return;
     setBusy(true);
     setResult(null);
     try {
@@ -54,7 +54,7 @@ export default function Shop({ onPurchase, onReset }: ShopProps) {
           ? { ok: false, message: `Could not buy the ticket: ${purchase.error}` }
           : { ok: true, message: `Seat ${selected.label} is yours.` },
       );
-      onPurchase(purchase);
+      onPurchase(purchase, state.seats);
     } catch (err) {
       setResult({ ok: false, message: `Could not buy the ticket: ${(err as Error).message}` });
     }

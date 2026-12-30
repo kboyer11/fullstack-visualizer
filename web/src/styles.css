@@ -159,51 +159,9 @@ h1 {
   color: #a4161a;
 }
 
-.diagram {
-  height: 15rem;
-}
-
-.actor {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  box-sizing: border-box;
-  width: 100%;
-  height: 100%;
-  border: 1.5px solid #a5a5ad;
-  border-radius: 0.75rem;
-  background: #fff;
-}
-
-.actor strong {
-  font-size: 1.1rem;
-}
-
-.actor-tech,
-.actor-role {
-  font-size: 0.8rem;
-  color: #6b6b75;
-}
-
-.actor .react-flow__handle {
-  visibility: hidden;
-}
-
-.link {
-  stroke: #a5a5ad;
-  stroke-width: 2;
-}
-
-@media (max-width: 640px) {
-  .diagram {
-    height: 30rem;
-  }
-}
-
 .layout {
   display: grid;
-  grid-template-columns: minmax(24rem, 2fr) 3fr;
+  grid-template-columns: minmax(27rem, 2fr) 5fr;
   min-height: 100vh;
 }
 
@@ -220,7 +178,7 @@ h2 {
   font-size: 1.4rem;
 }
 
-@media (max-width: 1000px) {
+@media (max-width: 1450px) {
   .layout {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -229,96 +187,6 @@ h2 {
     padding: 2rem 1.5rem;
     border-top: 1px solid #dedcd5;
     border-left: 0;
-  }
-}
-
-.actor.active {
-  border-color: #3c6e71;
-  box-shadow: 0 0 0 4px #cfe0e0;
-}
-
-/* Light up when the packet lands, not when it leaves. */
-.actor.arriving {
-  animation: arrive 200ms 1100ms backwards;
-}
-
-@keyframes arrive {
-  from {
-    border-color: #a5a5ad;
-    box-shadow: none;
-  }
-}
-
-.diagram.paused .actor,
-.diagram.paused .packet {
-  animation-play-state: paused;
-}
-
-.packet {
-  animation: travel 1200ms ease-in-out both;
-}
-
-.packet.backward {
-  animation-direction: reverse;
-}
-
-@keyframes travel {
-  from {
-    transform: translate(calc(var(--sx) * 1px), calc(var(--sy) * 1px));
-  }
-  to {
-    transform: translate(calc(var(--tx) * 1px), calc(var(--ty) * 1px));
-  }
-}
-
-.packet rect {
-  stroke-width: 2;
-}
-
-.packet text {
-  font-size: 0.8rem;
-  font-weight: 700;
-}
-
-.packet.request rect {
-  fill: #3c6e71;
-  stroke: #3c6e71;
-}
-
-.packet.request text {
-  fill: #fff;
-}
-
-.packet.query rect {
-  fill: #fff3d6;
-  stroke: #8a5a00;
-}
-
-.packet.query text {
-  fill: #6b4500;
-}
-
-.packet.success rect {
-  fill: #e1f0e7;
-  stroke: #2d6a4f;
-}
-
-.packet.success text {
-  fill: #1f4d39;
-}
-
-/* No movement: the packet waits halfway along the line instead. */
-@media (prefers-reduced-motion: reduce) {
-  .actor.arriving {
-    animation: none;
-  }
-
-  .packet {
-    animation: none;
-    transform: translate(
-      calc((var(--sx) + var(--tx)) * 0.5px),
-      calc((var(--sy) + var(--ty)) * 0.5px)
-    );
   }
 }
 
@@ -426,31 +294,6 @@ h2 {
   cursor: pointer;
 }
 
-.packet.error rect {
-  fill: #fff;
-  stroke: #a4161a;
-  stroke-dasharray: 5 3;
-}
-
-.packet.error text {
-  fill: #a4161a;
-}
-
-.actor.rejected {
-  position: relative;
-  border: 2px dashed #a4161a;
-}
-
-.actor-badge {
-  position: absolute;
-  bottom: 100%;
-  margin-bottom: 0.4rem;
-  font-size: 0.85rem;
-  font-weight: 700;
-  color: #a4161a;
-  white-space: nowrap;
-}
-
 .caption.error {
   border-left-color: #a4161a;
 }
@@ -497,11 +340,5 @@ h2 {
   .seat {
     width: clamp(1.6rem, 8.2vw, 2.4rem);
     padding: 0;
-  }
-
-  /* The badge sits on top of the line when the diagram is stacked. */
-  .actor-badge {
-    padding: 0 0.4rem;
-    background: #fbfaf8;
   }
 }

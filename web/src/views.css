@@ -1,0 +1,338 @@
+/* The browser box: a tiny copy of the shop. */
+.mini-page {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.5rem;
+  border: 1px solid #dedcd5;
+  border-radius: 0.4rem;
+  background: #f6f5f2;
+  font-size: 0.8rem;
+}
+
+.mini-seat {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 2rem;
+  height: 2rem;
+  border: 1.5px solid #3c6e71;
+  border-radius: 0.4rem 0.4rem 0.2rem 0.2rem;
+  background: #fff;
+  color: #3c6e71;
+  font-weight: 700;
+}
+
+.mini-seat.taken {
+  border-style: dashed;
+  border-color: #8a8a93;
+  background: #e4e2dc;
+  color: #6b6b75;
+  text-decoration: line-through;
+}
+
+.mini-name {
+  flex: 1;
+  overflow: hidden;
+  color: #6b6b75;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mini-buy {
+  padding: 0.25rem 0.6rem;
+  border-radius: 0.3rem;
+  background: #3c6e71;
+  color: #fff;
+}
+
+.mini-buy.clicked {
+  animation: click 500ms ease-out;
+}
+
+@keyframes click {
+  40% {
+    box-shadow: 0 0 0 6px #9cc3c4;
+    transform: scale(0.88);
+  }
+}
+
+.mini-json {
+  margin: 0;
+  font-size: 0.72rem;
+  line-height: 1.45;
+}
+
+.mini-json span {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  animation: appear 200ms 400ms backwards;
+}
+
+.mini-json span:nth-child(2) {
+  animation-delay: 550ms;
+}
+
+.mini-json span:nth-child(3) {
+  animation-delay: 700ms;
+}
+
+.mini-json span:nth-child(4) {
+  animation-delay: 850ms;
+}
+
+.mini-http {
+  margin: 0;
+  font-family: ui-monospace, monospace;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.mini-status {
+  margin: auto 0 0;
+  font-size: 0.8rem;
+  color: #6b6b75;
+}
+
+.mini-status.sold {
+  font-weight: 700;
+  color: #2d6a4f;
+}
+
+.mini-status.refused {
+  font-weight: 700;
+  color: #a4161a;
+}
+
+/* The API box: gates the request passes through in order. */
+.gates {
+  display: grid;
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.85rem;
+}
+
+.gate {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.3rem 0.5rem;
+  border: 1.5px solid #dedcd5;
+  border-radius: 0.4rem;
+  color: #6b6b75;
+  transition: border-color 200ms, background 200ms;
+}
+
+.gate small {
+  margin-left: auto;
+}
+
+.gate-mark {
+  display: grid;
+  place-items: center;
+  width: 1.2rem;
+  height: 1.2rem;
+  border-radius: 50%;
+  background: #efede8;
+  font-weight: 700;
+  animation: pop 300ms;
+}
+
+.gate.active {
+  border-color: #3c6e71;
+  background: #e3eeee;
+  color: #1d1d22;
+  font-weight: 700;
+}
+
+.gate.active .gate-mark {
+  background: #fff;
+  animation: pulse 900ms infinite alternate;
+}
+
+.gate.passed {
+  border-color: #9cc5ae;
+  color: #1d1d22;
+}
+
+.gate.passed .gate-mark {
+  background: #2d6a4f;
+  color: #fff;
+}
+
+.gate.failed {
+  border: 1.5px dashed #a4161a;
+  color: #a4161a;
+  font-weight: 700;
+  animation: shake 350ms;
+}
+
+.gate.failed .gate-mark {
+  background: #a4161a;
+  color: #fff;
+}
+
+.gate.skipped {
+  border-style: dotted;
+}
+
+/* The database box: rows from the seats and tickets tables. */
+.table {
+  position: relative;
+  font-family: ui-monospace, monospace;
+  font-size: 0.75rem;
+}
+
+.table-name {
+  padding: 0.1rem 0.5rem;
+  border-radius: 0.3rem 0.3rem 0 0;
+  background: #1d1d22;
+  color: #fff;
+}
+
+.table-row {
+  display: flex;
+  gap: 1rem;
+  padding: 0.12rem 0.5rem;
+  border: 1px solid #dedcd5;
+  border-top: 0;
+  white-space: nowrap;
+}
+
+.table-row span:first-child {
+  min-width: 1.5rem;
+}
+
+.table-row .cut {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.table-row.empty {
+  color: #6b6b75;
+}
+
+.table-row.match {
+  background: #fff3d6;
+  font-weight: 700;
+  animation: found 300ms 700ms backwards;
+}
+
+.table-row.conflict {
+  background: #fbe9e9;
+  color: #a4161a;
+}
+
+.table-row.late,
+.unique.late {
+  animation: appear 250ms 900ms backwards;
+}
+
+.table-row.new {
+  background: #e1f0e7;
+  font-weight: 700;
+  animation: drop 600ms cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+
+.table-row.bounce {
+  border: 1px dashed #a4161a;
+  color: #a4161a;
+  opacity: 0.6;
+  transform: translateY(0.4rem);
+  animation: bounce 900ms;
+}
+
+.unique {
+  margin-top: 0.55rem;
+  font-weight: 700;
+  color: #a4161a;
+}
+
+.scan {
+  position: absolute;
+  top: 1.2rem;
+  right: 0;
+  left: 0;
+  height: 1.2rem;
+  border: 1.5px solid #8a5a00;
+  opacity: 0;
+  animation: scan 700ms ease-in-out;
+}
+
+.pop {
+  animation: pop 400ms;
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes pop {
+  from {
+    transform: scale(0.4);
+  }
+  60% {
+    transform: scale(1.2);
+  }
+}
+
+@keyframes pulse {
+  to {
+    background: #9cc3c4;
+  }
+}
+
+@keyframes shake {
+  25% {
+    transform: translateX(-5px);
+  }
+  50% {
+    transform: translateX(5px);
+  }
+  75% {
+    transform: translateX(-3px);
+  }
+}
+
+@keyframes found {
+  from {
+    background: transparent;
+  }
+}
+
+@keyframes drop {
+  from {
+    opacity: 0;
+    transform: translateY(-3.5rem);
+  }
+}
+
+@keyframes bounce {
+  0% {
+    opacity: 1;
+    transform: translateY(-3.5rem);
+  }
+  45% {
+    opacity: 1;
+    transform: translateY(-0.2rem);
+  }
+  70% {
+    transform: translateY(1.2rem) rotate(3deg);
+  }
+}
+
+@keyframes scan {
+  0% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  90% {
+    opacity: 1;
+    transform: translateY(2.4rem);
+  }
+}
