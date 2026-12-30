@@ -322,3 +322,24 @@ h2 {
     padding: 0;
   }
 }
+
+.inspector-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 1rem;
+  margin-bottom: 1rem;
+}
+
+.inspector-head h2 {
+  margin-bottom: 0;
+}
+
+.inspector-head a {
+  padding: 0.45rem 0.9rem;
+  border-radius: 0.4rem;
+  background: #3c6e71;
+  color: #fff;
+  text-decoration: none;
+}
