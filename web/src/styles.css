@@ -195,3 +195,34 @@ h1 {
     height: 30rem;
   }
 }
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(24rem, 2fr) 3fr;
+  min-height: 100vh;
+}
+
+.inspector {
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 3rem 2rem;
+  border-left: 1px solid #dedcd5;
+  background: #fbfaf8;
+}
+
+h2 {
+  margin: 0.25rem 0 1rem;
+  font-size: 1.4rem;
+}
+
+@media (max-width: 1000px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .inspector {
+    padding: 2rem 1.5rem;
+    border-top: 1px solid #dedcd5;
+    border-left: 0;
+  }
+}
