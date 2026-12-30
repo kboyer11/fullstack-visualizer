@@ -20,9 +20,14 @@ export default function App() {
     }
   }
 
+  function clearReplay() {
+    setError(null);
+    replay.play([]);
+  }
+
   return (
     <div className="layout">
-      <Shop onPurchase={showPurchase} />
+      <Shop onPurchase={showPurchase} onReset={clearReplay} />
       <Inspector replay={replay} error={error} />
     </div>
   );

@@ -103,6 +103,12 @@ RETURNING id, seat_id AS "seatId", buyer_name AS "buyerName", created_at AS "cre
   }
 });
 
+// Clear all tickets, so every seat is free again.
+app.post("/reset", async (_req, res) => {
+  await pool.query("DELETE FROM tickets");
+  res.status(204).end();
+});
+
 // Return the recorded steps for one click.
 app.get("/traces/:id", (req, res) => {
   const steps = getTrace(req.params.id);

@@ -8,6 +8,7 @@ type InspectorProps = { replay: Replay; error: string | null };
 export default function Inspector({ replay, error }: InspectorProps) {
   const { steps, index, step } = replay;
   const caption = step && captionFor(step);
+  const atEnd = index >= steps.length - 1;
   const total = steps.at(-1)?.durationMs;
 
   return (
@@ -16,7 +17,7 @@ export default function Inspector({ replay, error }: InspectorProps) {
       <h2 id="inspector-title">How the parts work together</h2>
       <Diagram replay={replay} />
 
-      <div className="caption" aria-live="polite">
+      <div className={step?.status === "error" ? "caption error" : "caption"} aria-live="polite">
         {caption ? (
           <>
             <p className="caption-title">
@@ -31,6 +32,26 @@ export default function Inspector({ replay, error }: InspectorProps) {
 
       {step && (
         <>
+          <div className="controls" role="group" aria-label="Replay controls">
+            <button type="button" onClick={() => replay.goTo(index - 1)} disabled={index === 0}>
+              Back
+            </button>
+            {replay.playing ? (
+              <button type="button" onClick={replay.pause}>
+                Pause
+              </button>
+            ) : (
+              <button type="button" onClick={replay.resume} disabled={atEnd}>
+                Play
+              </button>
+            )}
+            <button type="button" onClick={() => replay.goTo(index + 1)} disabled={atEnd}>
+              Next
+            </button>
+            <button type="button" onClick={() => replay.play(steps)}>
+              Replay
+            </button>
+          </div>
           <p className="note speed">
             Slowed down so you can follow it. The real request took {total} ms.
           </p>
@@ -43,7 +64,8 @@ export default function Inspector({ replay, error }: InspectorProps) {
                     aria-current={i === index ? "step" : undefined}
                     onClick={() => replay.goTo(i)}
                   >
-                    {i + 1}. {captionFor(s).title}
+                    {i + 1}. {s.status === "error" && "✕ "}
+                    {captionFor(s).title}
                   </button>
                 </li>
               ))}

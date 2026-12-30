@@ -8,12 +8,13 @@ type State = {
   steps: Step[];
   index: number;
   playing: boolean;
+  paused: boolean; // stopped by the user partway through a step
   run: number; // changes whenever a step is shown, so its animation restarts
 };
 
 export function useReplay() {
-  const [state, setState] = useState<State>({ steps: [], index: 0, playing: false, run: 0 });
-  const { steps, index, playing, run } = state;
+  const [state, setState] = useState<State>({ steps: [], index: 0, playing: false, paused: false, run: 0 });
+  const { steps, index, playing, paused, run } = state;
 
   useEffect(() => {
     if (!playing) return;
@@ -28,15 +29,27 @@ export function useReplay() {
   }, [playing, run]);
 
   const play = useCallback(
-    (next: Step[]) => setState((s) => ({ steps: next, index: 0, playing: true, run: s.run + 1 })),
+    (next: Step[]) =>
+      setState((s) => ({
+        steps: next,
+        index: 0,
+        playing: next.length > 0,
+        paused: false,
+        run: s.run + 1,
+      })),
     [],
   );
   const goTo = useCallback(
-    (next: number) => setState((s) => ({ ...s, index: next, playing: false, run: s.run + 1 })),
+    (next: number) =>
+      setState((s) => ({ ...s, index: next, playing: false, paused: false, run: s.run + 1 })),
     [],
   );
 
-  return { steps, index, playing, run, step: steps[index] as Step | undefined, play, goTo };
+  const pause = useCallback(() => setState((s) => ({ ...s, playing: false, paused: true })), []);
+  const resume = useCallback(() => setState((s) => ({ ...s, playing: true, paused: false })), []);
+
+  const step = steps[index] as Step | undefined;
+  return { steps, index, playing, paused, run, step, play, goTo, pause, resume };
 }
 
 export type Replay = ReturnType<typeof useReplay>;
