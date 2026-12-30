@@ -1,36 +1,17 @@
 # Full-Stack Visualizer
 
-A learning site: use a small, real full-stack app (a demo ticket shop) and watch the browser, API, and database work together. See [HANDOFF.md](HANDOFF.md) for the full plan.
+A demo ticket shop that shows its own internals. You use the app on one side, and a diagram on the other replays what the browser, API, and database did for each click.
 
-**Status:** stage 1 of 6. Three services run, and the page shows seats loaded from Postgres through the API.
+Work in progress. The ticket shop works. The diagram isn't built yet.
 
-## Run it
-
-Requires Docker.
+## Run
 
 ```sh
 docker compose up
 ```
 
-| What | Where |
-|---|---|
-| Web app (React + Vite) | http://localhost:5173 |
-| API (Express), direct | http://localhost:3001/seats |
-| Postgres | `docker compose exec db psql -U app -d tickets` |
+Open http://localhost:5173. Requires Docker.
 
-The browser calls `/api/...`, and Vite forwards it to the API container. Edits under `api/src` and `web/src` reload automatically.
+## Stack
 
-To wipe the database and re-run `db/init.sql`:
-
-```sh
-docker compose down -v
-docker compose up
-```
-
-## Layout
-
-```
-api/    Express + TypeScript API (pg for Postgres)
-web/    React + TypeScript (Vite)
-db/     init.sql: schema and the 32 seed seats
-```
+React + Vite, Express + TypeScript, PostgreSQL.
