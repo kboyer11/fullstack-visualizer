@@ -226,3 +226,85 @@ h2 {
     border-left: 0;
   }
 }
+
+.actor {
+  transition: border-color 200ms, box-shadow 200ms;
+}
+
+.actor.active {
+  border-color: #3c6e71;
+  box-shadow: 0 0 0 4px #cfe0e0;
+}
+
+/* Light up when the packet lands, not when it leaves. */
+.actor.arriving {
+  transition-delay: 1100ms;
+}
+
+.packet {
+  animation: travel 1200ms ease-in-out both;
+}
+
+.packet.backward {
+  animation-direction: reverse;
+}
+
+@keyframes travel {
+  from {
+    transform: translate(calc(var(--sx) * 1px), calc(var(--sy) * 1px));
+  }
+  to {
+    transform: translate(calc(var(--tx) * 1px), calc(var(--ty) * 1px));
+  }
+}
+
+.packet rect {
+  stroke-width: 2;
+}
+
+.packet text {
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.packet.request rect {
+  fill: #3c6e71;
+  stroke: #3c6e71;
+}
+
+.packet.request text {
+  fill: #fff;
+}
+
+.packet.query rect {
+  fill: #fff3d6;
+  stroke: #8a5a00;
+}
+
+.packet.query text {
+  fill: #6b4500;
+}
+
+.packet.success rect {
+  fill: #e1f0e7;
+  stroke: #2d6a4f;
+}
+
+.packet.success text {
+  fill: #1f4d39;
+}
+
+/* No movement: the packet waits halfway along the line instead. */
+@media (prefers-reduced-motion: reduce) {
+  .actor {
+    transition: none;
+  }
+
+  .packet {
+    animation: none;
+    transform: translate(
+      calc((var(--sx) + var(--tx)) * 0.5px),
+      calc((var(--sy) + var(--ty)) * 0.5px)
+    );
+  }
+}
