@@ -39,7 +39,7 @@ const ACTORS = [
 ];
 
 const NODE_WIDTH = 240;
-const NODE_HEIGHT = 235;
+const NODE_HEIGHT = 256;
 const PACKET_WIDTH = 104;
 const PACKET_HEIGHT = 42;
 
