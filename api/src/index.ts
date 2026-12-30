@@ -3,7 +3,7 @@ import { pool, tracedQuery } from "./db.js";
 import { getTrace, recordStep, traceRequests } from "./trace.js";
 
 const app = express();
-app.use(express.json());
+app.use(express.json({ limit: "10kb" }));
 app.use(traceRequests);
 
 app.get("/health", async (_req, res) => {
