@@ -11,8 +11,10 @@ import {
   type NodeProps,
 } from "@xyflow/react";
 import "@xyflow/react/dist/base.css";
-import { useEffect, useRef, type RefObject } from "react";
+import { createContext, useContext, useEffect, useRef, type CSSProperties, type RefObject } from "react";
+import type { Step } from "./trace";
 import { useMediaQuery } from "./useMediaQuery";
+import type { Replay } from "./useReplay";
 
 type ActorNode = Node<{ label: string; tech: string; role: string; vertical: boolean }, "actor">;
 type LinkEdge = Edge<Record<string, never>, "link">;
@@ -45,34 +47,39 @@ const EDGES: LinkEdge[] = [
 const NODE_TYPES = { actor: ActorCard };
 const EDGE_TYPES = { link: Link };
 
-export default function Diagram() {
+// Nodes and edges read the current step from here, so the arrays above never change.
+const ReplayContext = createContext<Pick<Replay, "step" | "run">>({ step: undefined, run: 0 });
+
+export default function Diagram({ replay }: { replay: Replay }) {
   const vertical = useMediaQuery("(max-width: 640px)");
 
   const panel = useRef<HTMLDivElement>(null);
 
   return (
     <div ref={panel} className="diagram" role="group" aria-label="Diagram: browser, API, and database">
-      <ReactFlow
-        key={vertical ? "column" : "row"}
-        nodes={vertical ? NODES.column : NODES.row}
-        edges={EDGES}
-        nodeTypes={NODE_TYPES}
-        edgeTypes={EDGE_TYPES}
-        forceColorMode="light"
-        fitView
-        nodesDraggable={false}
-        nodesConnectable={false}
-        nodesFocusable={false}
-        edgesFocusable={false}
-        elementsSelectable={false}
-        panOnDrag={false}
-        zoomOnScroll={false}
-        zoomOnPinch={false}
-        zoomOnDoubleClick={false}
-        preventScrolling={false}
-      >
-        <FitOnResize panel={panel} />
-      </ReactFlow>
+      <ReplayContext value={replay}>
+        <ReactFlow
+          key={vertical ? "column" : "row"}
+          nodes={vertical ? NODES.column : NODES.row}
+          edges={EDGES}
+          nodeTypes={NODE_TYPES}
+          edgeTypes={EDGE_TYPES}
+          forceColorMode="light"
+          fitView
+          nodesDraggable={false}
+          nodesConnectable={false}
+          nodesFocusable={false}
+          edgesFocusable={false}
+          elementsSelectable={false}
+          panOnDrag={false}
+          zoomOnScroll={false}
+          zoomOnPinch={false}
+          zoomOnDoubleClick={false}
+          preventScrolling={false}
+        >
+          <FitOnResize panel={panel} />
+        </ReactFlow>
+      </ReplayContext>
     </div>
   );
 }
@@ -88,9 +95,13 @@ function FitOnResize({ panel }: { panel: RefObject<HTMLDivElement | null> }) {
   return null;
 }
 
-function ActorCard({ data }: NodeProps<ActorNode>) {
+function ActorCard({ id, data }: NodeProps<ActorNode>) {
+  const { step } = useContext(ReplayContext);
+  const active = step?.to === id;
+  const arriving = active && step.from !== step.to;
+
   return (
-    <div className="actor">
+    <div className={`actor${active ? " active" : ""}${arriving ? " arriving" : ""}`}>
       <Handle type="target" position={data.vertical ? Position.Top : Position.Left} />
       <strong>{data.label}</strong>
       <span className="actor-tech">{data.tech}</span>
@@ -100,7 +111,38 @@ function ActorCard({ data }: NodeProps<ActorNode>) {
   );
 }
 
-function Link({ sourceX, sourceY, targetX, targetY }: EdgeProps<LinkEdge>) {
+function Link({ source, target, sourceX, sourceY, targetX, targetY }: EdgeProps<LinkEdge>) {
+  const { step, run } = useContext(ReplayContext);
   const [path] = getStraightPath({ sourceX, sourceY, targetX, targetY });
-  return <BaseEdge path={path} className="link" />;
+  const forward = step?.from === source && step.to === target;
+  const backward = step?.from === target && step.to === source;
+
+  const ends = { "--sx": sourceX, "--sy": sourceY, "--tx": targetX, "--ty": targetY };
+  return (
+    <>
+      <BaseEdge path={path} className="link" />
+      {step && (forward || backward) && (
+        <Packet key={run} step={step} style={ends as CSSProperties} backward={backward} />
+      )}
+    </>
+  );
+}
+
+function Packet({ step, style, backward }: { step: Step; style: CSSProperties; backward: boolean }) {
+  const { kind, label } = describePacket(step);
+  return (
+    <g className={`packet ${kind}${backward ? " backward" : ""}`} style={style}>
+      <rect x={-38} y={-15} width={76} height={30} rx={kind === "query" ? 2 : 15} />
+      <text textAnchor="middle" dominantBaseline="central">
+        {label}
+      </text>
+    </g>
+  );
+}
+
+function describePacket(step: Step): { kind: "request" | "query" | "success"; label: string } {
+  if (step.type === "browser.send") return { kind: "request", label: "POST" };
+  if (step.type === "browser.receive") return { kind: "success", label: `✓ ${step.detail.status}` };
+  if (step.to === "db") return { kind: "query", label: "SQL" };
+  return { kind: "success", label: "✓ rows" };
 }

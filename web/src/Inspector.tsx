@@ -1,0 +1,57 @@
+import { captionFor } from "./captions";
+import Diagram from "./Diagram";
+import StepDetails from "./StepDetails";
+import type { Replay } from "./useReplay";
+
+type InspectorProps = { replay: Replay; error: string | null };
+
+export default function Inspector({ replay, error }: InspectorProps) {
+  const { steps, index, step } = replay;
+  const caption = step && captionFor(step);
+  const total = steps.at(-1)?.durationMs;
+
+  return (
+    <section className="inspector" aria-labelledby="inspector-title">
+      <p className="eyebrow">Behind the click</p>
+      <h2 id="inspector-title">How the parts work together</h2>
+      <Diagram replay={replay} />
+
+      <div className="caption" aria-live="polite">
+        {caption ? (
+          <>
+            <p className="caption-title">
+              {index + 1}. {caption.title}
+            </p>
+            <p>{caption.text}</p>
+          </>
+        ) : (
+          <p>{error ?? "Buy a ticket to see what happens behind the click."}</p>
+        )}
+      </div>
+
+      {step && (
+        <>
+          <p className="note speed">
+            Slowed down so you can follow it. The real request took {total} ms.
+          </p>
+          <div className="steps">
+            <ol>
+              {steps.map((s, i) => (
+                <li key={s.seq}>
+                  <button
+                    type="button"
+                    aria-current={i === index ? "step" : undefined}
+                    onClick={() => replay.goTo(i)}
+                  >
+                    {i + 1}. {captionFor(s).title}
+                  </button>
+                </li>
+              ))}
+            </ol>
+            <StepDetails step={step} />
+          </div>
+        </>
+      )}
+    </section>
+  );
+}
