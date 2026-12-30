@@ -10,7 +10,9 @@
 .tour nav {
   display: flex;
   gap: 0.25rem;
+  flex: none;
   overflow-x: auto;
+  scrollbar-width: none;
 }
 
 .tour nav button {
@@ -63,6 +65,7 @@
 
 .tour footer button {
   min-width: 4rem;
+  white-space: nowrap;
   padding: 0.45rem 0.9rem;
   border: 1.5px solid #3c6e71;
   border-radius: 0.4rem;
@@ -166,5 +169,24 @@
   .tour-box li {
     animation: none;
     transition: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .tour {
+    padding: 0.75rem;
+  }
+
+  .tour footer {
+    gap: 0.35rem;
+  }
+
+  .tour footer span {
+    min-width: 3.5rem;
+  }
+
+  .tour footer button {
+    min-width: 3.2rem;
+    padding: 0.45rem 0.6rem;
   }
 }

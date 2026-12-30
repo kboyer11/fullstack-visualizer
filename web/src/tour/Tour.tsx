@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { CHAPTERS } from "./chapters";
 import type { Beat } from "./story";
 import "../diagram.css";
@@ -66,6 +66,11 @@ export default function Tour({ onExit }: { onExit: () => void }) {
     return () => window.removeEventListener("keydown", onKey);
   }, [next, back, onExit]);
 
+  const currentTab = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    currentTab.current?.scrollIntoView({ block: "nearest", inline: "center" });
+  }, [chapterNo]);
+
   function runAgain() {
     setResults(({ [chapterNo]: _, ...others }) => others);
     move({ chapter: chapterNo, beat: 0 });
@@ -77,6 +82,7 @@ export default function Tour({ onExit }: { onExit: () => void }) {
         {CHAPTERS.map(({ name }, i) => (
           <button
             key={name}
+            ref={i === chapterNo ? currentTab : undefined}
             type="button"
             aria-current={i === chapterNo ? "step" : undefined}
             onClick={() => move({ chapter: i, beat: 0 })}
