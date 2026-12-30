@@ -479,3 +479,29 @@ h2 {
   color: #6b6b75;
   cursor: not-allowed;
 }
+
+@media (max-width: 640px) {
+  .shop {
+    box-sizing: border-box;
+    width: 100%;
+  }
+
+  .seat-row {
+    gap: 0.25rem;
+  }
+
+  .row-label {
+    width: 1rem;
+  }
+
+  .seat {
+    width: clamp(1.6rem, 8.2vw, 2.4rem);
+    padding: 0;
+  }
+
+  /* The badge sits on top of the line when the diagram is stacked. */
+  .actor-badge {
+    padding: 0 0.4rem;
+    background: #fbfaf8;
+  }
+}
